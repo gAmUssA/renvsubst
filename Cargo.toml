@@ -1,0 +1,17 @@
+[package]
+name = "renvsubst"
+version = "1.0.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]
+description = "A Rust implementation of envsubst - environment variable substitution utility"
+license = "MIT"
+keywords = ["envsubst", "environment", "variables", "substitution", "cli"]
+categories = ["command-line-utilities"]
+
+[[bin]]
+name = "envsubst"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.4", features = ["derive"] }
+regex = "1.10"
