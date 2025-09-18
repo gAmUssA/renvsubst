@@ -65,7 +65,7 @@ fn handle_substitution_mode(shell_format: Option<&String>) {
 
     let result = substitute_variables(&input, shell_format);
     print!("{}", result);
-    
+
     // Ensure we flush stdout
     if let Err(e) = io::stdout().flush() {
         eprintln!("Error flushing stdout: {}", e);
@@ -75,10 +75,10 @@ fn handle_substitution_mode(shell_format: Option<&String>) {
 
 fn extract_variables(input: &str) -> Vec<String> {
     let mut variables = HashSet::new();
-    
+
     // Match $VARIABLE and ${VARIABLE} patterns
     let re = Regex::new(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)\b").unwrap();
-    
+
     for cap in re.captures_iter(input) {
         if let Some(var) = cap.get(1) {
             // ${VARIABLE} format
@@ -88,7 +88,7 @@ fn extract_variables(input: &str) -> Vec<String> {
             variables.insert(var.as_str().to_string());
         }
     }
-    
+
     let mut result: Vec<String> = variables.into_iter().collect();
     result.sort();
     result
@@ -104,7 +104,7 @@ fn substitute_variables(input: &str, shell_format: Option<&String>) -> String {
     };
 
     let re = Regex::new(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)\b").unwrap();
-    
+
     re.replace_all(input, |caps: &regex::Captures| {
         let var_name = if let Some(var) = caps.get(1) {
             // ${VARIABLE} format
@@ -124,14 +124,10 @@ fn substitute_variables(input: &str, shell_format: Option<&String>) -> String {
         }
 
         // Get the environment variable value
-        match env::var(var_name) {
-            Ok(value) => value,
-            Err(_) => {
-                // If variable is not set, substitute with empty string
-                String::new()
-            }
-        }
-    }).to_string()
+        // If variable is not set, substitute with empty string
+        env::var(var_name).unwrap_or_default()
+    })
+    .to_string()
 }
 
 #[cfg(test)]
@@ -164,11 +160,11 @@ mod tests {
     fn test_substitute_variables() {
         env::set_var("TEST_VAR_1", "test_value");
         env::set_var("ANOTHER_VAR_1", "another_value");
-        
+
         let input = "Hello $TEST_VAR_1 and ${ANOTHER_VAR_1}";
         let result = substitute_variables(input, None);
         assert_eq!(result, "Hello test_value and another_value");
-        
+
         env::remove_var("TEST_VAR_1");
         env::remove_var("ANOTHER_VAR_1");
     }
@@ -177,13 +173,13 @@ mod tests {
     fn test_substitute_variables_with_format() {
         env::set_var("TEST_VAR_2", "test_value");
         env::set_var("ANOTHER_VAR_2", "another_value");
-        
+
         let input = "Hello $TEST_VAR_2 and ${ANOTHER_VAR_2}";
         let format = "$TEST_VAR_2".to_string();
         let result = substitute_variables(input, Some(&format));
         // Only TEST_VAR_2 should be substituted
         assert_eq!(result, "Hello test_value and ${ANOTHER_VAR_2}");
-        
+
         env::remove_var("TEST_VAR_2");
         env::remove_var("ANOTHER_VAR_2");
     }

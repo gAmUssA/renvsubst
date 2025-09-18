@@ -189,7 +189,11 @@ echo
 echo -e "${BLUE}🎉 Repository Setup Complete!${RESET}"
 echo "=================================="
 echo
-echo -e "${GREEN}Repository URL:${RESET} $(gh repo view --web --json url -q .url)"
+
+# Get repository URL
+REPO_URL=$(gh repo view --json url -q .url)
+
+echo -e "${GREEN}Repository URL:${RESET} $REPO_URL"
 echo
 echo -e "${YELLOW}Next Steps:${RESET}"
 echo "1. 🏷️  Create a release tag to trigger binary builds:"
@@ -197,9 +201,9 @@ echo "   git tag v1.0.0"
 echo "   git push origin v1.0.0"
 echo
 echo "2. 🔍 Check GitHub Actions:"
-echo "   $(gh repo view --web --json url -q .url)/actions"
+echo "   $REPO_URL/actions"
 echo
 echo "3. 📦 Download binaries from releases:"
-echo "   $(gh repo view --web --json url -q .url)/releases"
+echo "   $REPO_URL/releases"
 echo
 echo -e "${GREEN}✨ Happy coding!${RESET}"
